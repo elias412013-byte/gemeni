@@ -407,8 +407,8 @@ class ChatViewController: UIViewController,
     }
 
     private func callGeminiAPI(prompt: String, image: UIImage?) {
-        let model = "gemini-3.5-flash-lite" //
-        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent?key=\(apiKey)") else { return } //
+        let model = "gemini-3.5-flash-lite"
+        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent?key=\(apiKey)") else { return }
 
         var parts: [[String: Any]] = [["text": prompt]]
 
