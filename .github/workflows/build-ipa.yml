@@ -1,0 +1,48 @@
+name: Build Gemenis IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout codigo
+        uses: actions/checkout@v4
+
+      - name: Generar icono de app
+        run: python3 generate_icon.py
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto Xcode
+        run: xcodegen generate
+
+      - name: Compilar aplicacion sin firmar
+        run: |
+          xcodebuild build \
+            -project Gemenis.xcodeproj \
+            -scheme Gemenis \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            SYMROOT=$(PWD)/build
+
+      - name: Empaquetar IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/Gemenis.app Payload/
+          zip -r Gemenis.ipa Payload
+
+      - name: Subir IPA como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gemenis-iOS12-IPA
+          path: Gemenis.ipa
