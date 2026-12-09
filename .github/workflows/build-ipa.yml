@@ -35,9 +35,13 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             SYMROOT=$(PWD)/build
 
-      - name: Firmar ad-hoc con entitlements
+      - name: Firmar ad-hoc binario y librerias Swift
         run: |
-          ldid -SGemenis.entitlements build/Release-iphoneos/Gemenis.app/Gemenis
+          APP_PATH="build/Release-iphoneos/Gemenis.app"
+          if [ -d "$APP_PATH/Frameworks" ]; then
+            find "$APP_PATH/Frameworks" -name "*.dylib" -exec ldid -S {} \;
+          fi
+          ldid -SGemenis.entitlements "$APP_PATH/Gemenis"
 
       - name: Empaquetar IPA
         run: |
