@@ -35,11 +35,21 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             SYMROOT=$(PWD)/build
 
-      - name: Firmar ad-hoc binario y librerias Swift
+      - name: Limpiar y firmar ad-hoc con entitlements
         run: |
           APP_PATH="build/Release-iphoneos/Gemenis.app"
+          codesign --remove-signature "$APP_PATH/Gemenis" 2>/dev/null || true
           if [ -d "$APP_PATH/Frameworks" ]; then
-            find "$APP_PATH/Frameworks" -name "*.dylib" -exec ldid -S {} \;
+            for dylib in "$APP_PATH/Frameworks"/*.dylib; do
+              [ -e "$dylib" ] || continue
+              codesign --remove-signature "$dylib" 2>/dev/null || true
+              ldid -S "$dylib"
+            done
+            for fw in "$APP_PATH/Frameworks"/*.framework; do
+              [ -d "$fw" ] || continue
+              codesign --remove-signature "$fw" 2>/dev/null || true
+              ldid -S "$fw"
+            done
           fi
           ldid -SGemenis.entitlements "$APP_PATH/Gemenis"
 
